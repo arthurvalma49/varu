@@ -23,7 +23,7 @@ All of this is now the `ram9bTemplate()` in `src/core/templates.ts`. Tests confi
 
 ## Current state (18 Nov 2026)
 
-Live at https://varu-amber.vercel.app (Vercel project `varu`, GitHub `arthurvalma49/varu`, private). Pushing to `main` deploys to production. Vercel rejects commits whose author email is not on the GitHub account, so the repo uses the GitHub noreply address.
+Live at https://varu-amber.vercel.app (Vercel project `varu`, GitHub `arthurvalma49/varu`, public). Pushing to `main` deploys to production. Vercel rejects commits whose author email is not on the GitHub account, so the repo uses the GitHub noreply address.
 
 Done and working:
 - React 18 + Vite 5 + TypeScript + Tailwind 4.1 + vite-plugin-pwa. Estonian UI, dark-first with a light theme. Copy tone: "can I skip?", an honest friend for students' own use.
@@ -51,10 +51,7 @@ Known gaps:
 
 ## Suggested next steps
 
-1. Get a real Stuudium absences copy from Arthur, add it as a test fixture, tune `importer.ts`.
-2. Verify RAM hindamisjuhend p 3.1.
-3. Evening-before warning (web push for installed PWAs on iOS 16.4+).
-4. Native: Expo app reusing `src/core`, or Capacitor around the PWA.
+See ROADMAP.md and the GitHub Issues. Phase 1 is getting the numbers right with our own classmates (confirm the RAM rule, compare with Stuudium, a two-week beta) before expanding.
 
 ## Conventions
 
