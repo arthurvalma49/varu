@@ -37,7 +37,7 @@ npm test && npm run build && git commit && git push
 
 ## Kes mida teeb
 
-Enne suurema asja alustamist ava GitHubis Issue (või kirjuta teisele), et mõlemad ei teeks sama asja. Issue'd on ühine nimekiri: mis on pooleli, mis järgmisena.
+Plaan ja faasid on failis `ROADMAP.md`. Iga probleem, erijuhtum, reegli küsimus või idee läheb GitHubi Issue'ks (sildid ja näide on ROADMAP.md lõpus). Claude teeb seda ise, kui sa talle asjast räägid. Enne suurema asja alustamist vaata Issue'd üle (`gh issue list`), et mõlemad ei teeks sama asja.
 
 ## Claude'iga
 
