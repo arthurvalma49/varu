@@ -144,6 +144,46 @@ describe("paste import", () => {
     expect(lines.find((l) => l.raw === "foo bar")!.ok).toBe(false);
     expect(toAbsences(ok)).toHaveLength(5);
   });
+
+  it("counts only Stuudium P marks as absences", () => {
+    const lines = parsePaste(
+      setup,
+      [
+        "K 12.11 Matemaatika P",
+        "N 13.11 Füüsika H",
+        "R 14.11 Eesti keel P P",
+        "T 17.11 Keemia T",
+        "K 18.11 Geograafia K",
+        "N 19.11 Kehaline kasvatus V",
+        "R 20.11 Inglise keel VP",
+        "E 23.11 Kirjandus MH",
+      ].join("\n"),
+    );
+    expect(lines.filter((l) => l.ok).map((l) => [l.date, l.subjectId, l.count])).toEqual([
+      ["2026-11-12", "matemaatika", 1],
+      ["2026-11-14", "eesti-keel", 2],
+      ["2026-11-20", "inglise-keel", 1],
+    ]);
+    expect(lines.filter((l) => !l.ok).map((l) => l.reason)).toEqual([
+      "pole puudumine (H)",
+      "pole puudumine (T)",
+      "pole puudumine (K)",
+      "pole puudumine (V)",
+      "pole puudumine (MH)",
+    ]);
+  });
+});
+
+describe("paste import weekday letters", () => {
+  it("does not read the date's weekday letter as a Stuudium mark", () => {
+    const lines = parsePaste(ram9bTemplate(), ["Matemaatika, K 11.11", "Matemaatika T 17.11", "Füüsika 11.11 K", "Keemia 11.11 (K)"].join("\n"));
+    expect(lines.map((l) => l.ok)).toEqual([true, true, true, true]);
+  });
+
+  it("still reads a mark that is not the date's weekday", () => {
+    const lines = parsePaste(ram9bTemplate(), ["Matemaatika 12.11 K", "T 17.11 Keemia T"].join("\n"));
+    expect(lines.map((l) => l.reason)).toEqual(["pole puudumine (K)", "pole puudumine (T)"]);
+  });
 });
 
 describe("guided setup", () => {
