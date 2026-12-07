@@ -25,6 +25,9 @@ const ALIASES: Record<string, string[]> = {
   "kehaline-kasvatus": ["kehaline", "keh", "kk", "liikumine"],
   "klassijuhataja-tund": ["klassijuhataja", "kl.juh", "klassitund"],
   uhiskonnaopetus: ["uhiskond", "uhisk"],
+  // RAM 9. klass: EduPage says "Vaikuse tuba", Stuudium says "Tööõpetus".
+  "vaikuse-tuba": ["tooopetus"],
+  tooopetus: ["tooopetus"],
 };
 
 /** The subject in the line and where its name ends (marks come after it in Stuudium). */

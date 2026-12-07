@@ -36,7 +36,8 @@ describe("RAM 9.b template", () => {
       for (const l of day) weekly[l.subjectId] = (weekly[l.subjectId] ?? 0) + l.count;
     const T = totals(setup);
     for (const [id, p1] of Object.entries(setup.baseline)) {
-      expect(T[id], id).toBe(p1 + 10 * (weekly[id] ?? 0));
+      // Vaikuse tuba ends with II periood: 7 weeks, none in January.
+      expect(T[id], id).toBe(p1 + (id === "vaikuse-tuba" ? 7 : 10) * (weekly[id] ?? 0));
     }
     expect(T["matemaatika"]).toBe(85);
   });
@@ -394,5 +395,26 @@ describe("RAM rule wording", () => {
     expect(fresh.rule.consequence).toMatch(/õppenõukogu/);
     const old = { ...fresh, rule: { ...fresh.rule, consequence: RAM_OLD_CONSEQUENCE } };
     expect(migrateSetup(old).rule.consequence).toMatch(/õppenõukogu/);
+  });
+});
+
+describe("Vaikuse tuba", () => {
+  it("counts in the 9.b example: 7 in I periood and 14 in II", () => {
+    const row = summary(ram9bTemplate(), [], "2026-11-18").find((r) => r.subject.id === "vaikuse-tuba")!;
+    expect([row.total, row.max]).toEqual([21, 5]);
+  });
+
+  it("is added to a saved old example without losing the subject id", () => {
+    const old = ram9bTemplate();
+    old.subjects = old.subjects.map((s) => (s.id === "vaikuse-tuba" ? { id: "tooopetus", name: "Tööõpetus", tracked: false, note: "Ei lähe poolaasta arvestusse." } : s));
+    delete old.baseline["vaikuse-tuba"];
+    for (const g of old.segments) g.timetable[4] = g.timetable[4].filter((l) => l.subjectId !== "vaikuse-tuba");
+    const m = migrateSetup(migrateSetup(old));
+    expect(totals(m)["tooopetus"]).toBe(21);
+    expect(m.segments[0].timetable[4].map((l) => l.slot)).toEqual(["1–2", "3–4", "5–6", "7", "8"]);
+  });
+
+  it("is found when Stuudium calls it Tööõpetus", () => {
+    expect(parsePaste(ram9bTemplate(), "12.11 Tööõpetus P")[0].subjectId).toBe("vaikuse-tuba");
   });
 });

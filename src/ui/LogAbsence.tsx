@@ -129,6 +129,7 @@ export function LogAbsence({
   else if (blocks.length && blocks.every((b) => b.selfStudy)) info = "Iseõppepäev, loeb kohalolekuna.";
   else if (seg.assumed) info = `${seg.name}, tunniplaan eeldatud.`;
   const canLog = blocks.some((b) => !b.selfStudy) || noTimetable || Object.keys(extra).length > 0;
+  if (!info && setup.schoolId === "ram" && canLog) info = "Hilinesid üle 10 minuti? Märgi see puudumiseks.";
   if (future && inWindow(setup, date) && canLog) info = `${info} Läheb plaanina kirja ja hakkab lugema, kui päev käes.`.trim();
 
   const save = () => {
@@ -272,9 +273,18 @@ export function LogAbsence({
                     {tunde(partial[i] ?? openCount(i))}
                   </button>
                 ) : (
-                  <span className="shrink-0 num text-[15px] text-muted px-1">
-                    {loggedPerBlock[i] ? `veel ${tunde(openCount(i))}` : tunde(b.count)}
-                  </span>
+                  loggedPerBlock[i] ? (
+                    <button
+                      type="button"
+                      onClick={() => setUnlogIdx(i)}
+                      aria-label={`${name(b.subjectId)}: ${tunde(loggedPerBlock[i])} kirjas, muuda`}
+                      className="tap shrink-0 num min-h-8 px-3 rounded-full bg-ok-soft text-ok text-[13px] font-semibold cursor-pointer"
+                    >
+                      veel {tunde(openCount(i))}
+                    </button>
+                  ) : (
+                    <span className="shrink-0 num text-[15px] text-muted px-1">{tunde(b.count)}</span>
+                  )
                 )}
               </div>
             ),
@@ -344,13 +354,11 @@ export function LogAbsence({
         message="Kirjas puudumisena"
         actions={
           unlogIdx !== null && blocks[unlogIdx]
-            ? [
-                {
-                  label: loggedPerBlock[unlogIdx] > 1 ? "Eemalda puudumine (mõlemad tunnid)" : "Eemalda puudumine",
-                  destructive: true,
-                  onClick: () => onUnlog(date, blocks[unlogIdx].subjectId, loggedPerBlock[unlogIdx]),
-                },
-              ]
+            ? (loggedPerBlock[unlogIdx] > 1 ? [1, loggedPerBlock[unlogIdx]] : [loggedPerBlock[unlogIdx]]).map((n) => ({
+                label: loggedPerBlock[unlogIdx] === 1 ? "Eemalda puudumine" : n === 1 ? "Eemalda üks tund" : "Eemalda mõlemad tunnid",
+                destructive: true,
+                onClick: () => onUnlog(date, blocks[unlogIdx].subjectId, n),
+              }))
             : []
         }
       />

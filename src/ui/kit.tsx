@@ -713,7 +713,8 @@ export function SwipeRow({ actions, children, className = "", ...rest }: { actio
   };
   return (
     <div ref={rowRef} className={`cell relative overflow-hidden ${className}`} {...rest}>
-      <div className="absolute inset-y-0 right-0 flex" style={{ width: W }} aria-hidden={!openRow}>
+      {/* Hidden while closed, so the action colours never bleed through the card's rounded corners. */}
+      <div className="absolute inset-y-0 right-0 flex" style={{ width: W, visibility: x ? "visible" : "hidden", transition: x ? "none" : "visibility 0s var(--dur-quick)" }} aria-hidden={!openRow}>
         {actions.map((a) => (
           <HapticButton
             key={a.label}
