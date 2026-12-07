@@ -51,7 +51,7 @@ Data entry is manual logging plus paste import from Stuudium/eKool. No automatic
 ## Evidence on Hand
 
 - The RAM 9.b template (`src/core/templates.ts`) is real class data from the original "Puudumiste arvestus 9.b" tool.
-- School rules in `src/core/schools.ts` link their sources; the RAM rule (hindamisjuhend 2026/27 p 3.1) is not yet verified against the document.
+- School rules in `src/core/schools.ts` link their sources; the RAM rule (hindamisjuhend 2026/27 p 3.1) is verified against the document (approved 31.08.2026).
 - No real Stuudium paste sample yet. No users, testimonials or usage numbers exist; do not invent any.
 
 ## Product Principles
