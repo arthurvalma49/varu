@@ -144,6 +144,34 @@ describe("paste import", () => {
     expect(lines.find((l) => l.raw === "foo bar")!.ok).toBe(false);
     expect(toAbsences(ok)).toHaveLength(5);
   });
+
+  it("counts only Stuudium P marks as absences", () => {
+    const lines = parsePaste(
+      setup,
+      [
+        "K 12.11 Matemaatika P",
+        "N 13.11 Füüsika H",
+        "R 14.11 Eesti keel P P",
+        "T 17.11 Keemia T",
+        "K 18.11 Geograafia K",
+        "N 19.11 Kehaline kasvatus V",
+        "R 20.11 Inglise keel VP",
+        "E 23.11 Kirjandus MH",
+      ].join("\n"),
+    );
+    expect(lines.filter((l) => l.ok).map((l) => [l.date, l.subjectId, l.count])).toEqual([
+      ["2026-11-12", "matemaatika", 1],
+      ["2026-11-14", "eesti-keel", 2],
+      ["2026-11-20", "inglise-keel", 1],
+    ]);
+    expect(lines.filter((l) => !l.ok).map((l) => l.reason)).toEqual([
+      "pole puudumine (H)",
+      "pole puudumine (T)",
+      "pole puudumine (K)",
+      "pole puudumine (V)",
+      "pole puudumine (MH)",
+    ]);
+  });
 });
 
 describe("guided setup", () => {

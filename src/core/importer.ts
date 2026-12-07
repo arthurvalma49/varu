@@ -27,7 +27,8 @@ const ALIASES: Record<string, string[]> = {
   uhiskonnaopetus: ["uhiskond", "uhisk"],
 };
 
-function findSubject(setup: Setup, line: string): string | undefined {
+/** The subject in the line and where its name ends (marks come after it in Stuudium). */
+function matchSubject(setup: Setup, line: string): { id: string; end: number } | undefined {
   const l = norm(line);
   // Longest name first so "eesti keel" beats "eesti".
   const cands: [string, string][] = [];
@@ -38,9 +39,26 @@ function findSubject(setup: Setup, line: string): string | undefined {
   cands.sort((a, b) => b[0].length - a[0].length);
   for (const [needle, id] of cands) {
     const re = new RegExp(`(^|[^a-z])${needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^a-z])`);
-    if (re.test(l)) return id;
+    const m = re.exec(l);
+    if (m) return { id, end: m.index + m[0].length };
   }
   return undefined;
+}
+
+/**
+ * Stuudium marks (RAM hindamisjuhend 2026/27): only P (tunnist puudumine) is an absence.
+ * VP (released and not in the lesson) is counted too, to stay on the safe side.
+ * H late, T/K work not done, V released, MH not graded, AR/MA pass/fail, ! remark: not absences.
+ * Marks are read only after the subject name, because E, T, K, N, R, P are also weekday letters.
+ */
+const ABSENT_MARKS = new Set(["P", "VP"]);
+const OTHER_MARKS = new Set(["H", "T", "K", "V", "MH", "AR", "MA", "!", "KÕ", "DIF", "IÕK"]);
+
+function readMarks(after: string): { absent: number; other?: string } {
+  const tokens = after.split(/[\s,;:/|()]+/).filter(Boolean);
+  const absent = tokens.filter((t) => ABSENT_MARKS.has(t)).length;
+  const other = tokens.find((t) => OTHER_MARKS.has(t));
+  return { absent, other };
 }
 
 function findDate(setup: Setup, line: string): ISODate | undefined {
@@ -83,15 +101,18 @@ export function parsePaste(setup: Setup, text: string): ParsedLine[] {
     const date = findDate(setup, raw) ?? carryDate;
     // Strip the date so "12.11" isn't read as a lesson count.
     const rest = raw.replace(/\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\.\d{1,2}\.?(\d{2,4})?\b/, " ");
-    const subjectId = findSubject(setup, rest);
+    const hit = matchSubject(setup, rest);
+    const subjectId = hit?.id;
     if (findDate(setup, raw) && !subjectId) {
       carryDate = date;
       continue;
     }
-    // "3. tund" is a lesson number, not a count.
-    const count = /\d+\.\s*tund/i.test(rest) ? 1 : findCount(rest);
+    const marks = hit ? readMarks(rest.normalize("NFC").slice(hit.end - 1)) : { absent: 0 };
+    // "3. tund" is a lesson number, not a count. "P P" is two lessons (a double lesson).
+    const count = marks.absent > 1 ? marks.absent : /\d+\.\s*tund/i.test(rest) ? 1 : findCount(rest);
     if (!date) out.push({ raw, subjectId, count, ok: false, reason: "kuupäev puudub" });
     else if (!subjectId) out.push({ raw, date, count, ok: false, reason: "ainet ei tuvastatud" });
+    else if (!marks.absent && marks.other) out.push({ raw, date, subjectId, count, ok: false, reason: `pole puudumine (${marks.other})` });
     else out.push({ raw, date, subjectId, count, ok: true });
   }
   return out;
