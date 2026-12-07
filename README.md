@@ -57,7 +57,7 @@ Takeaway: percentage rules are common, but limits vary from 18% to 50%, and RAM'
 
 ## Roadmap
 
-1. Verify the RAM rule wording from the official hindamisjuhend, add other RAM classes as templates.
+1. Add other RAM classes as templates.
 2. Test the paste importer on real Stuudium exports and tune the parser.
 3. More school presets (crowdsourced via a "suggest your school" form).
 4. Native app: Expo/React Native reusing `src/core` unchanged (or wrap this PWA with Capacitor as a quick first step).

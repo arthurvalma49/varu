@@ -23,7 +23,8 @@ export const SCHOOLS: SchoolPreset[] = [
       consequence: "Hinne jääb MH-ks (mitte hinnatud), kuni õppenõukogu otsustab. Kui puudumised olid põhjendatud, võetakse MH tavaliselt maha, muidu võib tulla lisatöö või muu meede.",
     },
     scope: "Hindamisjuhend 2026/27 p 3.1, poolaasta hinded",
-    verified: false,
+    source: "https://ramkool.edu.ee/wp-content/uploads/2026/11/31.08.2026-kinnitatud-hindamisjuhend.pdf",
+    verified: true,
   },
   {
     id: "oru",

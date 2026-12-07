@@ -6,7 +6,7 @@ Moved from a Claude chat session (18 Nov 2026) to Claude Code. Read this, then R
 
 Arthur and a friend (both at Rocca al Mare Kool, RAM) are building an app that shows each student how many lessons they can still miss per subject before hitting the school's absence limit.
 
-- Phase 1 (now): RAM students. RAM rule: 25% or more of a subject's lessons missed in the grading window = MH (mitte hinnatud) until the õppenõukogu decides; usually lifted for justified absences, otherwise extra work or another measure (confirmed by a RAM student, Nov 2026). Source: RAM hindamisjuhend 2026/27 p 3.1 (not publicly online, not yet verified against the real document).
+- Phase 1 (now): RAM students. RAM rule: 25% or more of a subject's lessons missed in the grading window = MH (mitte hinnatud) until the õppenõukogu decides; usually lifted for justified absences, otherwise extra work or another measure (confirmed by a RAM student, Nov 2026). Source: RAM hindamisjuhend 2026/27 (approved 31.08.2026) p 3.1, verified against the document: https://ramkool.edu.ee/wp-content/uploads/2026/11/31.08.2026-kinnitatud-hindamisjuhend.pdf. Exactly 25% is already MH. The rule counts every P (tunnist puudumine); reasons only matter afterwards at the council. Grading times by weekly lessons (p 2.3): 1 a week at year end, 2 a week in January and June, 3 or more every three months except 9th grade (January and May). Pass/fail subjects are listed in p 2.7 (incl. 9th grade Vaikuse Tuba).
 - Phase 2: any Estonian student (school presets + custom rules).
 - Platform: installable PWA now, native mobile app later.
 - Data entry: manual logging plus paste import from Stuudium/eKool. No auto-sync (decided: fragile and unofficial).
@@ -46,7 +46,7 @@ Done and working:
 
 Known gaps:
 - The paste importer has never been tested on a real Stuudium/eKool copy.
-- The RAM rule wording is unverified. Private schools may have different breaks than the national calendar.
+- Private schools may have different breaks than the national calendar.
 - Not done: reminders the evening before, i18n, native app.
 
 ## Suggested next steps
