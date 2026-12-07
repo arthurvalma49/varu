@@ -1,4 +1,4 @@
-import { isValidISO } from "./dates";
+import { isValidISO, weekdayOf } from "./dates";
 import type { Absence, ISODate, Setup } from "./types";
 
 export interface ParsedLine {
@@ -80,6 +80,18 @@ function findDate(setup: Setup, line: string): ISODate | undefined {
   return isValidISO(out) ? out : undefined;
 }
 
+const DATE = String.raw`(?:\d{4}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}\.?(?:\d{2,4})?)`;
+
+/**
+ * Removes the date, and a weekday letter written next to it, so "Matemaatika, K 11.11" (kolmapäev)
+ * isn't read as the K mark (tegemata kodutöö). Only the date's own weekday letter is removed.
+ */
+function stripDate(line: string, date: ISODate | undefined): string {
+  const day = date ? ["", "E", "T", "K", "N", "R", ""][weekdayOf(date)] : ""; // never "P": that is the absence mark
+  const letter = day ? `(?<![\\p{L}])${day}(?![\\p{L}])` : "(?!)";
+  return line.replace(new RegExp(`(?:${letter}[,.]?\\s*)?(?<!\\d)${DATE}(?!\\d)(?:\\s*[,(]?\\s*${letter}\\)?)?`, "u"), " ");
+}
+
 function findCount(line: string): number {
   const m = norm(line).match(/(\d+)\s*(tundi|tund|h\b|x\b)/) ?? line.match(/[×x]\s*(\d+)/);
   if (!m) return 1;
@@ -100,7 +112,7 @@ export function parsePaste(setup: Setup, text: string): ParsedLine[] {
     if (!raw) continue;
     const date = findDate(setup, raw) ?? carryDate;
     // Strip the date so "12.11" isn't read as a lesson count.
-    const rest = raw.replace(/\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\.\d{1,2}\.?(\d{2,4})?\b/, " ");
+    const rest = stripDate(raw, findDate(setup, raw));
     const hit = matchSubject(setup, rest);
     const subjectId = hit?.id;
     if (findDate(setup, raw) && !subjectId) {

@@ -174,6 +174,18 @@ describe("paste import", () => {
   });
 });
 
+describe("paste import weekday letters", () => {
+  it("does not read the date's weekday letter as a Stuudium mark", () => {
+    const lines = parsePaste(ram9bTemplate(), ["Matemaatika, K 11.11", "Matemaatika T 17.11", "Füüsika 11.11 K", "Keemia 11.11 (K)"].join("\n"));
+    expect(lines.map((l) => l.ok)).toEqual([true, true, true, true]);
+  });
+
+  it("still reads a mark that is not the date's weekday", () => {
+    const lines = parsePaste(ram9bTemplate(), ["Matemaatika 12.11 K", "T 17.11 Keemia T"].join("\n"));
+    expect(lines.map((l) => l.reason)).toEqual(["pole puudumine (K)", "pole puudumine (T)"]);
+  });
+});
+
 describe("guided setup", () => {
   it("tapping the same subject twice makes a paaristund and slots renumber", () => {
     let day = appendLesson([], "matemaatika");
