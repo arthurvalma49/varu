@@ -46,6 +46,7 @@ Done and working:
 
 Known gaps:
 - The paste importer has never been tested on a real Stuudium/eKool copy.
+- Every rule and its status is in REEGLID.md; update it when a rule is confirmed or changes.
 - Private schools may have different breaks than the national calendar.
 - Not done: reminders the evening before, i18n, native app.
 

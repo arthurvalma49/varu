@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { isStartingAbsence } from "../core/setup";
-import { dayClock, dayVerdict, fractionToPct, lessonTimes, lessonsOn, minutesOf, nextLesson, nextSchoolDay, planningSegment, timetableOn } from "../core/calc";
+import { dayClock, dayVerdict, fractionToPct, lessonTimes, lessonsOn, minutesOf, nextLesson, nextSchoolDay, planningSegment, timetableOn, hasAssumedAhead } from "../core/calc";
 import { addDays, weekdayOf } from "../core/dates";
 import type { Absence, Setup, SubjectRow } from "../core/types";
 import { ActionSheet, Button, Card, Empty, Icon, Meter, Pill, Row, Section, SwipeRow, useLongPress, type SheetAction, type SwipeAction, WD_ON, cap, fmtDate, fmtLimit, joinEt, leftLabel, pct, tunde } from "./kit";
@@ -196,7 +196,7 @@ export function Overview({
                     </div>
                     <Button
                       variant="quiet"
-                      className="shrink-0 min-h-9 min-w-[86px] px-3.5 text-[15px] mr-11"
+                      className="shrink-0 min-h-9 min-w-[76px] px-3! text-[15px] mr-[38px]"
                       onClick={() => onCancel(focus, { [b.subjectId]: -cancelled }, `${name(b.subjectId)} toimub siiski.`)}
                     >
                       Taasta
@@ -271,7 +271,7 @@ export function Overview({
                   ];
               return (
                 <LessonRow key={i} onLongPress={openMore} swipe={swipe}>
-                  <div className={`flex items-center gap-2 pl-5 pr-3 min-h-[60px] ${highlight ? "bg-accent-soft/60" : ""}`}>
+                  <div className={`flex items-center gap-1.5 pl-4 pr-2 min-h-[60px] ${highlight ? "bg-accent-soft/60" : ""}`}>
                     <SlotLabel
                       slot={b.slot}
                       time={t?.start}
@@ -279,7 +279,7 @@ export function Overview({
                       tag={i === currentIdx ? "praegu" : i === nextIdx ? countdown(minutesOf(t!.start) - nowMin) : undefined}
                     />
                     <div className="flex-1 min-w-0 py-2 pl-1">
-                      <div className="truncate">{name(b.subjectId)}</div>
+                      <div className="leading-snug break-words hyphens-auto">{name(b.subjectId)}</div>
                       <div className={`text-[13px] num truncate ${done ? "text-muted" : ok ? "text-ok" : oneOnly ? "text-warn" : "text-bad"}`}>{status}</div>
                     </div>
                     {done ? (
@@ -287,7 +287,7 @@ export function Overview({
                         type="button"
                         onClick={openMore}
                         aria-label={`${name(b.subjectId)}: kirjas, muuda`}
-                        className="tap shrink-0 fade-in flex items-center gap-1.5 min-h-9 min-w-[86px] mr-11 px-3 rounded-full bg-ok-soft text-ok text-[15px] font-semibold cursor-pointer"
+                        className="tap shrink-0 fade-in flex items-center gap-1.5 min-h-9 min-w-[76px] mr-[38px] px-3 rounded-full bg-ok-soft text-ok text-[15px] font-semibold cursor-pointer"
                       >
                         <Icon name="check" size={17} stroke={2.6} />
                         Kirjas
@@ -297,7 +297,7 @@ export function Overview({
                         <Button
                           haptic
                           variant={ok || oneOnly ? "ghost" : "quiet"}
-                          className={`shrink-0 min-h-9 min-w-[86px] px-3.5 text-[15px] ${ok || oneOnly ? "" : "text-bad"}`}
+                          className={`shrink-0 min-h-9 min-w-[76px] px-3! text-[15px] ${ok || oneOnly ? "" : "text-bad"}`}
                           onClick={skip}
                           aria-label={`Puudun: ${name(b.subjectId)} ${b.slot}`}
                         >
@@ -307,7 +307,7 @@ export function Overview({
                           type="button"
                           aria-label={`Muud valikud: ${name(b.subjectId)}`}
                           onClick={openMore}
-                          className="shrink-0 size-9 grid place-items-center rounded-full text-muted cursor-pointer active:bg-surface-2"
+                          className="shrink-0 w-8 h-9 grid place-items-center rounded-full text-muted cursor-pointer active:bg-surface-2"
                         >
                           <Icon name="more" size={22} stroke={3} />
                         </button>
@@ -327,7 +327,7 @@ export function Overview({
       )}
 
       {/* Subjects: one list, least margin first; ungraded ones last */}
-      <Section title="Ained">
+      <Section title="Ained" footer={hasAssumedAhead(setup, now) ? "Osa tunniplaanist on eeldatud, varu võib veel muutuda." : undefined}>
         {[...graded].sort((a, b) => a.left - b.left).concat(rows.filter((r) => r.subject.advisory)).map((r) => (
           <SubjectRowView key={r.subject.id} r={r} setup={setup} now={now} limitPct={limitPct} mh={mh} onOpen={() => onOpenSubject(r.subject.id)} />
         ))}

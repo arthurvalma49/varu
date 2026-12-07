@@ -4,7 +4,7 @@
  * EduPage serves a school's published timetable as JSON tables. The app fetches it through
  * /api/edupage (EduPage sends no CORS headers), which trims it to the shape below.
  */
-import { slug } from "./templates";
+import { slug, withoutEnded } from "./templates";
 import type { ISODate, Lesson, Segment, Timetable, Weekday } from "./types";
 
 export interface EduData {
@@ -250,7 +250,7 @@ export function eduSegments(periods: EduPeriod[], className: string, groupNames:
   });
   const last = segments[segments.length - 1];
   if (last && last.end < windowEnd)
-    segments.push({ id: `${last.id}-next`, name: "Järgmine periood", start: dayAfter(last.end), end: windowEnd, timetable: structuredClone(last.timetable), assumed: true });
+    segments.push({ id: `${last.id}-next`, name: "Järgmine periood", start: dayAfter(last.end), end: windowEnd, timetable: withoutEnded(structuredClone(last.timetable)), assumed: true });
   return { segments, subjects: [...names].map(([id, name]) => ({ id, name })), skippedAlternating };
 }
 

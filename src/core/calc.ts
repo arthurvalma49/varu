@@ -285,3 +285,8 @@ export function dayClock(setup: Setup, ds: ISODate, nowMin: number) {
   const over = nowMin >= Math.max(...timed.map((x) => minutesOf(x.t!.end)));
   return { current, next, over };
 }
+
+/** True while part of the window still ahead uses a guessed timetable, so totals can still change. */
+export function hasAssumedAhead(setup: Setup, now: ISODate): boolean {
+  return setup.segments.some((g) => g.assumed && g.end >= now && g.end >= setup.windowStart && g.start <= setup.windowEnd);
+}

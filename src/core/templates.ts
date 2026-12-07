@@ -35,11 +35,16 @@ const RAM9B_P2: Timetable = {
     L("Ühiskonnaõpetus", 1, "5", true),
   ],
   3: [L("Geograafia", 2, "1–2"), L("Füüsika", 2, "3–4"), L("Keemia", 2, "5–6"), L("Muusika", 1, "7")],
-  4: [L("Hispaania keel", 2, "1–2"), L("Matemaatika", 2, "3–4"), L("Ühiskonnaõpetus", 1, "7"), L("Inglise keel", 1, "8")],
+  4: [L("Hispaania keel", 2, "1–2"), L("Matemaatika", 2, "3–4"), L("Vaikuse tuba", 2, "5–6"), L("Ühiskonnaõpetus", 1, "7"), L("Inglise keel", 1, "8")],
   5: [L("Eesti keel", 2, "1–2"), L("Kehaline kasvatus", 2, "3–4"), L("Bioloogia", 1, "5"), L("Inglise keel", 1, "6")],
 };
 
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
+
+/** Subjects that end with II periood (RAM 9. klass), so a guessed later timetable must not count them. */
+export const ENDS_WITH_P2 = ["vaikuse-tuba"];
+export const withoutEnded = (t: Timetable): Timetable =>
+  Object.fromEntries(Object.entries(t).map(([d, day]) => [d, day.filter((l) => !ENDS_WITH_P2.includes(l.subjectId))])) as Timetable;
 
 /** RAM bell times 2026/27 (from ramkool.edupage.org). */
 export const RAM_PERIOD_TIMES: Record<string, { start: string; end: string }> = {
@@ -81,7 +86,7 @@ export function ram9bTemplate(): Setup {
       S("Muusika", "Hinne alles aasta lõpus, tegelik varu on suurem.", true, true),
       S("Klassijuhataja tund", "Hinnet ei saa, seega MH reegel ei pruugi kehtida.", true, true),
       S("Kunst", "Hinne pandi juba 1. perioodi lõpus.", false),
-      S("Tööõpetus", "Ei lähe poolaasta arvestusse.", false),
+      S("Vaikuse tuba", "Stuudiumis: Tööõpetus."),
     ],
     baselineLabel: "1. periood (01.09–20.10), tunnid käsitsi loetud",
     baseline: {
@@ -99,10 +104,11 @@ export function ram9bTemplate(): Setup {
       "kehaline-kasvatus": 14,
       muusika: 7,
       "klassijuhataja-tund": 8,
+      "vaikuse-tuba": 7,
     },
     segments: [
       { id: "p2", name: "2. periood", start: "2026-11-02", end: "2026-12-18", timetable: clone(RAM9B_P2) },
-      { id: "p3", name: "3. periood", start: "2027-01-05", end: "2027-02-19", timetable: clone(RAM9B_P2), assumed: true },
+      { id: "p3", name: "3. periood", start: "2027-01-05", end: "2027-02-19", timetable: withoutEnded(clone(RAM9B_P2)), assumed: true },
     ],
     holidays: [],
     periodTimes: clone(RAM_PERIOD_TIMES),
@@ -111,12 +117,28 @@ export function ram9bTemplate(): Setup {
 
 export const emptyTimetable = (): Timetable => ({ 1: [], 2: [], 3: [], 4: [], 5: [] });
 
+/**
+ * The old 9.b example listed Vaikuse tuba as an uncounted "Tööõpetus". It does count towards the 25% rule.
+ * The old subject id is kept so logged absences stay attached.
+ */
+function countVaikuseTuba(s: Setup): void {
+  const old = s.subjects.find((x) => x.id === "tooopetus" && !x.tracked && x.note === "Ei lähe poolaasta arvestusse.");
+  const p2 = s.segments.find((g) => g.id === "p2");
+  if (!old || !p2) return;
+  Object.assign(old, { name: "Vaikuse tuba", tracked: true, note: "Stuudiumis: Tööõpetus." });
+  s.baseline[old.id] = 7;
+  const day = p2.timetable[4];
+  const at = day.findIndex((l) => Number.parseInt(l.slot, 10) > 5);
+  day.splice(at < 0 ? day.length : at, 0, { subjectId: old.id, count: 2, slot: "5–6" });
+}
+
 /** Upgrade setups saved by older versions: RAM setups gain the `advisory` flag and bell times. */
 /** RAM's MH is provisional (õppenõukogu decides); earlier versions called it final. */
 export const RAM_OLD_CONSEQUENCE = "Kokkuvõttev hinne on MH (mitte hinnatud).";
 
 export function migrateSetup(s: Setup): Setup {
   if (s.schoolId === "ram" && s.rule.consequence === RAM_OLD_CONSEQUENCE) s.rule.consequence = "Hinne jääb MH-ks (mitte hinnatud), kuni õppenõukogu otsustab. Kui puudumised olid põhjendatud, võetakse MH tavaliselt maha, muidu võib tulla lisatöö või muu meede.";
+  if (s.schoolId === "ram") countVaikuseTuba(s);
   if (s.schoolId === "ram" && !s.periodTimes) s.periodTimes = clone(RAM_PERIOD_TIMES);
   if (s.schoolId === "ram")
     for (const sub of s.subjects)
